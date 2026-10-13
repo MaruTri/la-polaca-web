@@ -322,6 +322,7 @@
   menuToggle.addEventListener('click', () => { mainNav.classList.toggle('open'); });
 
   const RESTAURANT_WHATSAPP = '34722481663';
+  const COMANDAS_API_URL = 'https://la-polaca-comandas.187.124.119.81.nip.io/api/reservations';
 
   const reservaForm = document.getElementById('reservaForm');
   const formStatus = document.getElementById('formStatus');
@@ -341,6 +342,23 @@
       formStatus.className = 'form-status show error';
       return;
     }
+
+    // Aviso a la app interna de comandas/reservas del restaurante. Es un envío
+    // "a lo silencioso": si falla (app caída, sin red...) no debe romper ni
+    // retrasar el flujo de WhatsApp, que es el canal garantizado para el cliente.
+    fetch(COMANDAS_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        customerName: nombre,
+        phone: telefono,
+        partySize: Number(personas),
+        date: fecha,
+        time: hora,
+        notes: notas,
+        source: 'web'
+      })
+    }).catch(function () { /* se ignora: WhatsApp sigue siendo la vía confirmada */ });
 
     const fechaFormateada = new Date(fecha + 'T00:00:00').toLocaleDateString('es-ES', {
       day: '2-digit', month: '2-digit', year: 'numeric'
